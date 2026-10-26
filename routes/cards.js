@@ -7,7 +7,7 @@ const cards = require('../data/cards');
 const cardsRouter = require('express').Router();
 
 //List cards:
-cardsRouter.get('/listAll', (request, response) => {
+cardsRouter.get('/cards', (request, response) => {
   response.send(cards);
 });
 

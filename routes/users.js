@@ -7,12 +7,12 @@ const users = require('../data/users');
 const usersRouter = require('express').Router();
 
 //List users:
-usersRouter.get('/listAll', (request, response) => {
+usersRouter.get('/users', (request, response) => {
   response.send(users);
 });
 
 //Find user by ID:
-usersRouter.get('/findUser/:id', (request, response) => {
+usersRouter.get('/:id', (request, response) => {
   const { id } = request.params;
 
   const searchedUser = users.find(user => user._id === id);
