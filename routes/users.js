@@ -1,14 +1,39 @@
 /*
  * Users endpoints:
 */
-const users = require('../data/users');
+const fs = require('fs');
+const path = require('path');
+
+//Path configuration:
+const usersPath = path.join(__dirname, '..', 'data', 'users.json');
 
 //Router configuration:
 const usersRouter = require('express').Router();
 
 //List users:
-usersRouter.get('/users', (request, response) => {
-  response.send(users);
+usersRouter.get('/', (request, response) => {
+
+  //Json file reading:
+  fs.readFile(usersPath, 'utf8', (error, data) => {
+
+    //Reading - error treatment:
+    if (error) {
+      return response.status(500).json({
+        message: 'Error reading: users.json.'
+      });
+    }
+
+    //Parsing - error treatment:
+    try {
+      const users = JSON.parse(data);
+      return response.status(200).json(users);
+    } catch (parseError) {
+      return response.status(500).json({
+        message: 'Error while parsing users data to JSON format.'
+      });
+    }
+
+  });
 });
 
 //Find user by ID:
