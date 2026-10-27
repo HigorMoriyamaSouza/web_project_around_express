@@ -18,9 +18,9 @@ app.use('/cards', cardsRouter);
 app.use('/users', usersRouter);
 
 /*
- * Not Found Response:
+ * Handles requests to inexistent routes:
 */
-app.get('/', (request, response) => {
+app.use((request, response) => {
     return response.status(404).json({
       message: "Request not found!"
     });
