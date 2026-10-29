@@ -1,6 +1,8 @@
 /*
  * Users endpoints:
 */
+const users = require('../data/users.json');
+
 const fs = require('fs');
 const path = require('path');
 
