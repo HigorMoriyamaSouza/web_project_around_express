@@ -1,8 +1,6 @@
 /*
  * Users endpoints:
 */
-const users = require('../data/users.json');
-
 const fs = require('fs');
 const path = require('path');
 
@@ -14,7 +12,6 @@ const usersRouter = require('express').Router();
 
 //List users:
 usersRouter.get('/', (request, response) => {
-
   //Json file reading:
   fs.readFile(usersPath, 'utf8', (error, data) => {
 
@@ -42,15 +39,29 @@ usersRouter.get('/', (request, response) => {
 usersRouter.get('/:id', (request, response) => {
   const { id } = request.params;
 
-  const searchedUser = users.find(user => user._id === id);
+  //Json file reading:
+  fs.readFile(usersPath, 'utf8', (error, data) => {
 
-  if (!searchedUser) {
-    return response.status(404).json({
-      message: "User not found!"
-    });
-  }
+    //Reading - error treatment:
+    if (error) {
+      return response.status(500).json({
+        message: 'Error reading: users.json.'
+      });
+    }
 
-  response.send(users.find(user => user._id === id));
+    //Parsing - error treatment:
+    try {
+      const users = JSON.parse(data);
+      const searchedUser = users.find(user => user._id === id);
+
+      return response.status(200).json(searchedUser);
+    } catch (parseError) {
+      return response.status(500).json({
+        message: 'Error while parsing users data to JSON format.'
+      });
+    }
+
+  });
 });
 
 module.exports = usersRouter;
