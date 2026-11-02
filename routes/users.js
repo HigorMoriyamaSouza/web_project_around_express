@@ -54,6 +54,13 @@ usersRouter.get('/:id', (request, response) => {
       const users = JSON.parse(data);
       const searchedUser = users.find(user => user._id === id);
 
+      //User not found - error treatment:
+      if (!searchedUser) {
+        return response.status(404).json({
+          message: "User not found!"
+        });
+      }
+
       return response.status(200).json(searchedUser);
     } catch (parseError) {
       return response.status(500).json({
