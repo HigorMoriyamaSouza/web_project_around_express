@@ -19,6 +19,7 @@ mongoose.connect('mongodb://localhost:27017/aroundb');
 const cardsRouter = require('./routes/cards.js');
 const usersRouter = require('./routes/users.js');
 
+app.use(express.json());
 app.use('/cards', cardsRouter);
 app.use('/users', usersRouter);
 

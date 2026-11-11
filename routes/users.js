@@ -1,74 +1,84 @@
 /*
- * Users endpoints:
+ * USER ENDPOINTS:
 */
-const fs = require('fs');
-const path = require('path');
-
-//Path configuration:
-const usersPath = path.join(__dirname, '..', 'data', 'users.json');
+const User = require('../models/users');
 
 //Router configuration:
 const usersRouter = require('express').Router();
 
-//List users:
-usersRouter.get('/', (request, response) => {
-  //Json file reading:
-  fs.readFile(usersPath, 'utf8', (error, data) => {
 
-    //Reading - error treatment:
-    if (error) {
-      return response.status(500).json({
-        message: 'Error reading: users.json.'
-      });
-    }
+//CREATE:
+usersRouter.post('/', (request, response) => {
+  const { name, about, avatar } = request.body || {};
 
-    //Parsing - error treatment:
-    try {
-      const users = JSON.parse(data);
-      return response.status(200).json(users);
-    } catch (parseError) {
-      return response.status(500).json({
-        message: 'Error while parsing users data to JSON format.'
-      });
-    }
-
-  });
+  User.create({ name, about, avatar })
+    .then(user => response.status(201).send({ data: user }))
+    .catch(error => (error.name === 'ValidationError')
+      ? response.status(400).send({ message: 'Invalid user data!' })
+      : response.status(500).send({ message: 'An internal error has occurred!' }) && console.log(error)
+    );
 });
 
-//Find user by ID:
+
+//FIND BY ID:
 usersRouter.get('/:id', (request, response) => {
   const { id } = request.params;
 
-  //Json file reading:
-  fs.readFile(usersPath, 'utf8', (error, data) => {
+  User.findById(id)
+    .then(user => (!user)
+      ? response.status(404).send({ message: 'User not found!' })
+      : response.status(200).send({ data: user })
+    )
+    .catch(error => (error.name === 'CastError')
+      ? response.status(400).send({ message: 'Invalid user ID!' })
+      : response.status(500).send({ message: 'An internal error has occurred!' }) && console.log(error)
+    );
+});
 
-    //Reading - error treatment:
-    if (error) {
-      return response.status(500).json({
-        message: 'Error reading: users.json.'
-      });
-    }
 
-    //Parsing - error treatment:
-    try {
-      const users = JSON.parse(data);
-      const searchedUser = users.find(user => user._id === id);
+//LIST ALL:
+usersRouter.get('/', (request, response) => {
+  User.find()
+    .then(allUsers => response.status(200).send({ data: allUsers }))
+    .catch(error => response.status(500).send({ message: 'An internal error has occurred!' }) && console.log(error));
+});
 
-      //User not found - error treatment:
-      if (!searchedUser) {
-        return response.status(404).json({
-          message: "User not found!"
-        });
-      }
 
-      return response.status(200).json(searchedUser);
-    } catch (parseError) {
-      return response.status(500).json({
-        message: 'Error while parsing users data to JSON format.'
-      });
-    }
+//UPDATE:
+usersRouter.patch('/:id', (request, response) => {
+  const { name, about, avatar } = request.body || {};
 
-  });
+  if ([name, about, avatar].every(value => value === undefined || null)) {
+    return response.status(400).send({ message: 'No supported fields provided for update!' });
+  }
+
+  User.findByIdAndUpdate(
+    request.params.id,
+    { name: name, about: about, avatar: avatar },
+    { returnDocument: 'after', runValidators: true }
+  )
+    .then(user => (!user)
+      ? response.status(404).send({ message: 'User not found!' })
+      : response.status(200).send({ data: user })
+    )
+    .catch(error => (error.name === 'CastError' || error.name === 'ValidationError')
+      ? response.status(400).send({ message: 'Invalid user data!' })
+      : response.status(500).send({ message: 'An internal error has occurred!' }) && console.log(error)
+    );
+});
+
+
+//DELETE:
+usersRouter.delete('/:id', (request, response) => {
+  User.findByIdAndDelete(request.params.id)
+    .then(user => (!user)
+      ? response.status(404).send({ message: 'User not found!' })
+      : response.status(200).send({ data: user })
+    )
+    .catch(error => (error.name === 'CastError')
+      ? response.status(400).send({ message: 'Invalid user ID!' })
+      : response.status(500).send({ message: 'An internal error has occurred!' }) && console.log(error)
+    );
 });
 
 module.exports = usersRouter;
