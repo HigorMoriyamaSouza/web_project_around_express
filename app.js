@@ -40,10 +40,3 @@ app.use('/users', usersRouter);
  * Handles requests to inexistent routes:
 */
 app.use((request, response) => response.status(404).json({ message: "Request not found!" }));
-
-/*
- * Temporary user solution:
-*/
-module.exports.createCard = (request, response) => {
-  console.log(request.user._id);
-}

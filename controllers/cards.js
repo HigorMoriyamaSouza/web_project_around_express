@@ -5,7 +5,7 @@ const Card = require('../models/cards');
 
 //CREATE
 module.exports.createCard = (request, response) => {
-  const { name, link, owner } = request.body || {};
+  const { name, link, owner = request.user._id } = request.body || {};
 
   Card.create({ name, link, owner })
     .then(card => response.status(201).send({ data: card }))
@@ -19,6 +19,28 @@ module.exports.createCard = (request, response) => {
 module.exports.listCards = (request, response) => {
   Card.find()
     .then(allCards => response.status(200).send({ data: allCards }))
+    .catch(error => response.status(500).send({ message: 'An internal error has occurred!' }) && console.log(error));
+}
+
+//CARD LIKE:
+module.exports.likeCard = (request, response) => {
+  Card.findByIdAndUpdate(
+    request.params.id,
+    { $addToSet: { likes: request.user._id } },
+    { new: true }
+  )
+    .then(card => response.status(200).send({ data: card }))
+    .catch(error => response.status(500).send({ message: 'An internal error has occurred!' }) && console.log(error));
+}
+
+//CARD DISLIKE:
+module.exports.dislikeCard = (request, response) => {
+  Card.findByIdAndUpdate(
+    request.params.id,
+    { $pull: { likes: request.user._id } },
+    { new: true }
+  )
+    .then(card => response.status(200).send({ data: card }))
     .catch(error => response.status(500).send({ message: 'An internal error has occurred!' }) && console.log(error));
 }
 
