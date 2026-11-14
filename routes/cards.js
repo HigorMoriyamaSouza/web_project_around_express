@@ -1,41 +1,24 @@
 /*
- * Cards endpoints:
+ * CARDS ENDPOINTS:
 */
-const fs = require('fs');
-const path = require('path');
-
-//Path configuration:
-const cardsPath = path.join(__dirname, '..', 'data', 'cards.json');
+const { createCard, listCards, likeCard, dislikeCard, deleteCard } = require('../controllers/cards');
 
 //Router configuration:
 const cardsRouter = require('express').Router();
 
+//CREATION ROUTE:
+cardsRouter.post('/', createCard);
 
-//List cards:
-cardsRouter.get('/', (request, response) => {
+//SEARCH ROUTE:
+cardsRouter.get('/', listCards);
 
-  //Json file reading:
-  fs.readFile(cardsPath, 'utf8', (error, data) => {
+//CARD LIKE ROUTE:
+cardsRouter.put('/:id/likes', likeCard);
 
-    //Reading - error treatment:
-    if (error) {
-      return response.status(500).json({
-        message: 'Error reading: cards.json.'
-      });
-    }
+//CARD DISLIKE ROUTE:
+cardsRouter.delete('/:id/likes', dislikeCard);
 
-    //Parsing - error treatment:
-    try {
-      const cards = JSON.parse(data);
-      return response.status(200).json(cards);
-    } catch (parseError) {
-      return response.status(500).json({
-        message: 'Error while parsing cards data to JSON format.'
-      });
-    }
-
-  });
-
-});
+//DELETE ROUTE:
+cardsRouter.delete('/:id', deleteCard);
 
 module.exports = cardsRouter;
