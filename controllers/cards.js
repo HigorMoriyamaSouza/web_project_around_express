@@ -5,7 +5,8 @@ const Card = require('../models/cards');
 
 //CREATE
 module.exports.createCard = (request, response) => {
-  const { name, link, owner = request.user._id } = request.body || {};
+  const { name, link } = request.body || {};
+  const owner = request.user._id;
 
   Card.create({ name, link, owner })
     .then(card => response.status(201).send({ data: card }))
@@ -29,8 +30,14 @@ module.exports.likeCard = (request, response) => {
     { $addToSet: { likes: request.user._id } },
     { new: true }
   )
-    .then(card => response.status(200).send({ data: card }))
-    .catch(error => response.status(500).send({ message: 'An internal error has occurred!' }) && console.log(error));
+    .then(card => (!card)
+      ? response.status(404).send({ message: 'Card not found!'})
+      : response.status(200).send({ data: card })
+    )
+    .catch(error => (error.name === 'CastError')
+      ? response.status(400).send({ message: 'Invalid card ID!' })
+      : response.status(500).send({ message: 'An internal error has occurred!'}) && console.log(error)
+    );
 }
 
 //CARD DISLIKE:
@@ -40,8 +47,14 @@ module.exports.dislikeCard = (request, response) => {
     { $pull: { likes: request.user._id } },
     { new: true }
   )
-    .then(card => response.status(200).send({ data: card }))
-    .catch(error => response.status(500).send({ message: 'An internal error has occurred!' }) && console.log(error));
+    .then(card => (!card)
+      ? response.status(404).send({ message: 'Card not found!'})
+      : response.status(200).send({ data: card })
+    )
+    .catch(error => (error.name === 'CastError')
+      ? response.status(400).send({ message: 'Invalid card ID!' })
+      : response.status(500).send({ message: 'An internal error has occurred!'}) && console.log(error)
+    );
 }
 
 //DELETE:
@@ -55,6 +68,6 @@ module.exports.deleteCard = (request, response) => {
     )
     .catch(error => (error.name === 'CastError')
       ? response.status(400).send({ message: 'Invalid card ID!' })
-      : response.status(500).send({ message: 'An internal error has occurred!'})
+      : response.status(500).send({ message: 'An internal error has occurred!'}) && console.log(error)
     );
 }

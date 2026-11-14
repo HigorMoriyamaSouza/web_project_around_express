@@ -1,246 +1,209 @@
-# Around the U.S. — Express API
+# Around the U.S. — Express & MongoDB API
 
-A REST-style backend project built with **Node.js** and **Express** as part of the *Around the U.S.* application. This version exposes read-only endpoints for users and photo cards, using local JSON files as its data source.
+A REST-style backend for the **Around the U.S.** project, developed with **Node.js**, **Express 5**, **MongoDB**, and **Mongoose 9** as part of the TripleTen software engineering program.
 
-The project focuses on foundational backend concepts: creating an HTTP server, organizing endpoints with Express routers, working with URL parameters, returning JSON responses, and handling resources that do not exist.
+This version stores users and photo cards in MongoDB and provides API endpoints for creating, retrieving, updating, and deleting users, as well as creating, listing, liking, unliking, and deleting cards.
+
+> **Project scope:** Educational backend. Authentication is currently simulated using a fixed user ID; real authentication and card-deletion authorization have **not** been implemented. Do not deploy this version as a publicly accessible production service.
 
 ## Features
 
-- HTTP server built with Express 5
-- Separate routers for users and cards
-- Retrieve all users
-- Retrieve one user by its unique ID
-- Retrieve all photo cards
-- Respond with HTTP `404` when a requested user is not found
-- Use local JSON datasets without requiring a database
-- Development server with automatic restart through Nodemon
-- ESLint configured with Airbnb Base
-
-> **Current scope:** This is a **read-only API**. Creating, updating, or deleting users and cards, authentication, database persistence, and frontend integration are not implemented in this version yet.
+- Express API with separate user and card routers and controllers
+- MongoDB persistence through Mongoose models
+- User creation, listing, lookup by ID, updating, and deletion
+- Card creation, listing, deletion, and like/unlike functionality
+- Mongoose schema validation for required fields, text lengths, and URL formats
+- Appropriate `400`, `404`, and `500` responses for several common error cases
+- JSON request parsing, a fallback route returning `404` for unmatched endpoints, and database-first startup
+- Nodemon for local development and ESLint with Airbnb Base configuration
 
 ## Tech stack
 
-| Technology | Role |
+| Tool | Purpose |
 | --- | --- |
-| Node.js | JavaScript runtime |
-| Express 5 | HTTP server and routing |
-| JavaScript (CommonJS) | Backend application code |
-| JSON | Local user and card data |
-| Nodemon | Automatic server restart during development |
-| ESLint 8 + Airbnb Base | Code-quality and style checks |
+| Node.js (20.19.0 or later for Mongoose 9) | JavaScript runtime |
+| Express 5 | HTTP routing and middleware |
+| MongoDB | Document database |
+| Mongoose 9 | Schemas, validation, and database operations |
+| JavaScript (CommonJS) | Application language and module system |
+| Nodemon | Development server restarts |
+| ESLint 8 + Airbnb Base | Code style and static analysis |
 
 ## Project structure
 
 ```text
 web_project_around_express/
-├── app.js                 # Express application and router mounting
+├── app.js                   # Express setup, simulated user, routers, DB connection
+├── controllers/
+│   ├── users.js             # User request handlers
+│   └── cards.js             # Card request handlers
 ├── routes/
-│   ├── users.js           # User endpoints
-│   └── cards.js           # Card endpoints
-├── data/
-│   ├── users.json         # Sample users
-│   └── cards.json         # Sample photo cards
-├── .eslintrc              # ESLint configuration
-├── .editorconfig          # Editor settings
-├── .gitignore             # Excluded files and directories
-├── package.json           # Project scripts and dependencies
-├── package-lock.json      # Locked dependency versions
+│   ├── users.js             # User endpoint definitions
+│   └── cards.js             # Card endpoint definitions
+├── models/
+│   ├── users.js             # User Mongoose schema and model
+│   └── cards.js             # Card Mongoose schema and model
+├── package.json             # Scripts and dependencies
+├── .eslintrc                # ESLint configuration
+├── .editorconfig            # Editor configuration
+├── .gitignore               # Ignored files
 └── README.md
 ```
 
-## Getting started
+## Local setup
 
 ### Prerequisites
 
-- **Node.js 18 or later** (required by Express 5)
-- npm
+1. **Node.js 20.19.0 or later** and npm. Mongoose 9 requires Node.js 20.19.0+.
+2. **MongoDB Server** running locally on port **27017**. MongoDB Compass alone is not a database server.
+3. Git (to clone the project) and a REST client such as Postman (optional).
 
-### Installation
-
-Clone the repository:
+### Install
 
 ```bash
 git clone https://github.com/HigorMoriyamaSouza/web_project_around_express.git
 cd web_project_around_express
-```
-
-Install dependencies:
-
-```bash
 npm install
 ```
 
-### Start the server
+If your working version is on a feature branch, check out that branch before testing it (for example, `git checkout feat/api_development`).
 
-For development, use Nodemon:
+### Start MongoDB
+
+Make sure the local MongoDB service is running before starting the API. On Windows, you can check for a registered service in PowerShell:
+
+```powershell
+Get-Service *mongo*
+```
+
+If the service exists but is stopped, start it using the Windows Services app or an elevated PowerShell session.
+
+### Run the API
 
 ```bash
 npm run dev
 ```
 
-Or start the application directly with Node.js:
+Or run without Nodemon:
 
 ```bash
 node app.js
 ```
 
-By default, the application listens on **http://localhost:3000** and logs:
+The API listens at **http://localhost:3000** by default. Express starts listening **only after the initial MongoDB connection succeeds**. Successful startup logs `MongoDB connection established!` followed by `App listening at port: 3000`. If the initial connection fails, the application logs the error and exits.
 
-```text
-App listening at port: 3000
-```
+The MongoDB database is named **`aroundb`**. The application currently connects using `mongodb://localhost:27017/aroundb`. If `localhost` resolves to IPv6 but MongoDB listens only on IPv4, `mongodb://127.0.0.1:27017/aroundb` is an alternative.
 
-You can override the port with the `PORT` environment variable. For example, in PowerShell:
+To change the HTTP port in PowerShell:
 
 ```powershell
 $env:PORT = 4000
 npm run dev
 ```
 
-> The current `package.json` provides a `dev` script, but **does not define a `start` script**. Use `npm run dev` or `node app.js` rather than `npm start`.
+> `package.json` currently has a `dev` script but does not define `npm start`.
 
-## API reference
+## API endpoints
 
-**Base URL:** `http://localhost:3000`
+Base URL: `http://localhost:3000`
 
-| Method | Path | Description | Success response |
+### Users
+
+| Method | Route | Description | Normal success |
 | --- | --- | --- | --- |
-| `GET` | `/users/listAll` | Returns the user dataset | `200 OK` — JSON array |
-| `GET` | `/users/findUser/:id` | Returns the user whose `_id` matches the URL parameter | `200 OK` — JSON object |
-| `GET` | `/cards/listAll` | Returns the card dataset | `200 OK` — JSON array |
+| `POST` | `/users` | Create a user | `201 Created` |
+| `GET` | `/users` | List all users | `200 OK` |
+| `GET` | `/users/:id` | Retrieve a user by MongoDB ID | `200 OK` |
+| `PATCH` | `/users/:id` | Update supplied user fields | `200 OK` |
+| `PATCH` | `/users/avatar/:id` | Alias of the general update controller (see limitations) | `200 OK` |
+| `DELETE` | `/users/:id` | Delete a user by ID | `200 OK` |
 
-### Get all users
+The user schema requires `name` and `about` to be strings of 2–30 characters and `avatar` to be a URL string matching the project's custom validator.
 
-```http
-GET /users/listAll
-```
-
-Returns a JSON array of users. Each user contains fields such as `_id`, `name`, `about`, and `avatar`.
-
-### Get a user by ID
+Example creation request:
 
 ```http
-GET /users/findUser/dbfe53c3c4d568240378b0c6
+POST /users
+Content-Type: application/json
 ```
-
-Example successful response (the avatar URL is shortened here for readability):
 
 ```json
 {
   "name": "Ada Lovelace",
-  "about": "Mathematician, writer",
-  "avatar": "https://www.biography.com/...",
-  "_id": "dbfe53c3c4d568240378b0c6"
+  "about": "Software pioneer",
+  "avatar": "https://example.com/avatar.png"
 }
 ```
 
-If no user matches the supplied ID, the API responds with **`404 Not Found`**:
+### Cards
+
+| Method | Route | Description | Normal success |
+| --- | --- | --- | --- |
+| `POST` | `/cards` | Create a card | `201 Created` |
+| `GET` | `/cards` | List all cards | `200 OK` |
+| `PUT` | `/cards/:id/likes` | Like a card | `200 OK` |
+| `DELETE` | `/cards/:id/likes` | Remove the current user's like | `200 OK` |
+| `DELETE` | `/cards/:id` | Delete a card | `200 OK` |
+
+The card schema requires a `name` (2–30 characters), a valid image URL in `link`, and an `owner` ObjectId. Cards also include `likes` and a `createdAt` timestamp.
+
+Example creation request:
+
+```http
+POST /cards
+Content-Type: application/json
+```
 
 ```json
 {
-  "message": "User not found!"
+  "name": "Mountain Landscape",
+  "link": "https://example.com/mountain.jpg"
 }
 ```
 
-The route compares the supplied `id` to the `_id` property of the users in `data/users.json`.
+The owner is assigned from the server's simulated `request.user._id`, not from the card creation request.
 
-### Get all cards
+### Responses and errors
 
-```http
-GET /cards/listAll
-```
-
-Returns a JSON array of cards. Each card has fields including:
-
-- `_id` — card identifier
-- `name` — card title
-- `link` — image URL
-- `owner` — user associated with the card
-- `likes` — users who liked the card
-- `createdAt` — creation timestamp
-
-### Root path
-
-```http
-GET /
-```
-
-The application explicitly responds with **`404 Not Found`** and:
+Successful handlers typically wrap returned documents in a `data` property:
 
 ```json
 {
-  "message": "Request not found!"
+  "data": {
+    "_id": "507f1f77bcf86cd799439011",
+    "name": "Ada Lovelace",
+    "about": "Software pioneer",
+    "avatar": "https://example.com/avatar.png"
+  }
 }
 ```
 
-This custom response currently applies to the root path (`/`); a global JSON 404 handler for every unmatched route has **not** been implemented.
+Common error responses include:
 
-## Testing endpoints
+- **400 Bad Request:** An invalid ObjectId or field values that fail schema validation.
+- **404 Not Found:** A document or endpoint is not found.
+- **500 Internal Server Error:** An unexpected server or database error.
 
-You can test the routes with a browser, Postman, or a terminal.
+The exact JSON `message` varies by endpoint. Unmatched routes receive `{ "message": "Request not found!" }`.
 
-**Browser:** Open [http://localhost:3000/users/listAll](http://localhost:3000/users/listAll) while the server is running.
-
-**PowerShell:**
-
-```powershell
-Invoke-RestMethod http://localhost:3000/users/listAll
-Invoke-RestMethod http://localhost:3000/users/findUser/dbfe53c3c4d568240378b0c6
-Invoke-RestMethod http://localhost:3000/cards/listAll
-```
-
-**curl:**
+## Development checks
 
 ```bash
-curl http://localhost:3000/users/listAll
-curl http://localhost:3000/users/findUser/dbfe53c3c4d568240378b0c6
-curl http://localhost:3000/cards/listAll
+npm run lint
 ```
 
-To verify error handling, request an ID that is not present in `data/users.json`:
+Manual API tests can be performed in Postman. Recommended cases include successful create/read/update/delete operations, invalid payloads, malformed IDs, nonexistent documents, and duplicate like requests.
 
-```http
-GET /users/findUser/unknown-id
-```
+> Automated tests are not implemented yet: `npm test` is currently a placeholder that exits with an error.
 
-The expected status is `404`.
+## Current limitations and next steps
 
-## Available npm scripts
-
-| Command | Action |
-| --- | --- |
-| `npm run dev` | Starts `nodemon app.js` |
-| `npm run lint` | Runs ESLint across the project |
-| `npm test` | Currently runs a placeholder command that exits with an error; automated tests have not yet been added |
-
-## Data storage and limitations
-
-User and card data is loaded from `data/users.json` and `data/cards.json`. The API does not currently connect to MongoDB or another database, and its endpoints do not modify data.
-
-The backend is a separate stage in the development of the *Around the U.S.* application. The React frontend is not wired up to this server within this repository. If the frontend is served from a different origin, a suitable CORS configuration may be needed during integration.
-
-## Possible next steps
-
-The following are **future improvements, not features claimed to be implemented**:
-
-- Add user and card creation, update, and deletion routes
-- Introduce a database and data models
-- Validate incoming request parameters and bodies
-- Add consistent JSON responses for all unknown routes and centralized error handling
-- Add automated API tests
-- Connect the React frontend to the backend, including appropriate CORS settings
-- Add authentication and authorization where required
-
-## Learning objectives
-
-This project provides practical experience with Express routing, request parameters, JSON responses, status codes, modular Node.js applications, and API debugging.
+- **Authentication:** `request.user._id` is assigned a hardcoded value by temporary middleware. There is no real login or token verification.
+- **Authorization:** Card deletion currently does not verify the requester's ownership of a card.
+- **Avatar route:** `PATCH /users/avatar/:id` currently points to the same controller as `PATCH /users/:id`; it is not restricted to the avatar field.
+- **Testing:** There is no automated integration test suite yet.
+- **Frontend integration:** React frontend connectivity and CORS behavior have not been verified in this repository.
 
 ## Author
 
-**Higor Moriyama Souza**
-
-- [GitHub profile](https://github.com/HigorMoriyamaSouza)
-- [Project repository](https://github.com/HigorMoriyamaSouza/web_project_around_express)
-- [LinkedIn](https://www.linkedin.com/in/higormoriyamasouza)
-
-Developed as part of the **TripleTen Web Development** learning program.
+Higor Moriyama Souza

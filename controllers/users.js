@@ -41,7 +41,7 @@ module.exports.findUserById = (request, response) => {
 module.exports.updateUser = (request, response) => {
   const { name, about, avatar } = request.body || {};
 
-  if ([name, about, avatar].every(value => value === undefined || null)) {
+  if ([name, about, avatar].every(value => value === undefined)) {
     return response.status(400).send({ message: 'No supported fields provided for update!' });
   }
 
